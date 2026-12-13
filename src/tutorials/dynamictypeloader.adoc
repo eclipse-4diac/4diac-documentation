@@ -21,7 +21,7 @@ This page is part of a guide that gives a walk-through of the major 4diac IDE f
 . xref:createowntypes.adoc[Create Your own Function Block Types]
 . xref:otheruseful.adoc[Other Basic Features]
 . xref:advancedfeatures.adoc[Advanced Features]
-. Deploying new FBs with the Dynamic Type Loader (YOU ARE HERE!)
+. Deploying new FBs with the Dynamic Type Loader
 . xref:opcuadeployment.adoc[Deploying Applications with OPC UA]
 
 In this tutorial, you will learn how to deploy and test your function blocks, without compiling and adding them to 4diac FORTE .

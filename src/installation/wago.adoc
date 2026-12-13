@@ -60,7 +60,7 @@ The build directory for the target system (i.e., wago) is located in a directory
   Select the `forte_wago` with space key (This will be displayed as `[*]`) and press exit to quit. 
   When asked whether you want to save the package, press [.button4diac]#Yes#.
 +
-IMPORTANT: PTXDist is a command line utility which works only from the defined project environment, for example IMPORTANT: ~wago/ptxproj-2.2.20IMPORTANT:  directory. 
+IMPORTANT: PTXDist is a command line utility which works only from the defined project environment, for example the `~wago/ptxproj-2.2.20` directory.
 The `ptxdist` commands will work only in this directory.
 +
 ----
