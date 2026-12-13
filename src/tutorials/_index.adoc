@@ -1,7 +1,7 @@
 ---
 # this file is for getting a better experience on Eclipse 4diac's webpage
 
-title: "Step 0 - 4diac IDE - Overview"
+title: "Step 0 - 4diac IDE - Overview"
 layout: "single"
 page_css_file: /4diac/css/4diac_doc.css
 sidebar: 

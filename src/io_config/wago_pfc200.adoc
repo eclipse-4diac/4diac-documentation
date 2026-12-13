@@ -37,7 +37,12 @@ According to the https://github.com/WAGO/pfc-howtos/tree/master/HowTo_ADI-MyKBus
 
 [IMPORTANT]
 ====
-"_The ADI/DAL could only be used by one master, it could be the CODESYS-Runtime or your own application, but not both_". This means you have to stop the CODESYS-Runtime when you want to use 4diac FORTE. Login to your PFC200 to stop the CODESYS-Runtime with one of the following methods:
+[quote, Wago GitHub How To]
+____
+The ADI/DAL could only be used by one master, it could be the CODESYS-Runtime or your own application, but not both.
+____
+
+This means you have to stop the CODESYS-Runtime when you want to use 4diac FORTE. Login to your PFC200 to stop the CODESYS-Runtime with one of the following methods:
 
 For temporary stop:
 
@@ -55,9 +60,12 @@ A general explanation about how the process image of Wago modules is created, ca
 
 [IMPORTANT]
 ====
-"_Every I/O-Module offers some fixed sized process data values and configuration information. Process data size varies from 2 bit up to 24 bytes. Process data values also have a direction, named “input process data” or “output process data”. Also IO-Modules are classified as “digital” or “complex”. Configuration of IO-Modules is stored inside “registers”, accessible via “register-communication” or “parameter-channel”. Every WAGO Output-Module monitors elapsed time since the last kbus-cycle. If the elapsed time exceeds 50ms, Output-Modules shut down their outputs to a failsafe state._" 
+[quote, ADI/DAL PFC Firmware]
+____
+Every I/O-Module offers some fixed sized process data values and configuration information. Process data size varies from 2 bit up to 24 bytes. Process data values also have a direction, named “input process data” or “output process data”. Also IO-Modules are classified as “digital” or “complex”. Configuration of IO-Modules is stored inside “registers”, accessible via “register-communication” or “parameter-channel”. Every WAGO Output-Module monitors elapsed time since the last kbus-cycle. If the elapsed time exceeds 50ms, Output-Modules shut down their outputs to a failsafe state.
 
-"_With adi->OpenDevice the device driver identifies all connected IO-Modules and constructs two process images: Process-Image-of-Inputs (PII) and Process-Image-of-Outputs (PIO)_"
+With adi->OpenDevice the device driver identifies all connected IO-Modules and constructs two process images: Process-Image-of-Inputs (PII) and Process-Image-of-Outputs (PIO)
+____
 ====
 
 Consider that each Wago module has its own manual, which describes the bits of its process image in detail.

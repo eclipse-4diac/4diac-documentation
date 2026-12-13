@@ -21,7 +21,7 @@ This page is part of a guide that gives a walk-through over the major
 . xref:use4diacremotely.adoc[Deploy Applications Remotely]
 . xref:createowntypes.adoc[Create Your own Function Block Types]
 . xref:otheruseful.adoc[Other Basic Features]
-. Advanced Features (YOU ARE HERE!)
+. Advanced Features
 . xref:dynamictypeloader.adoc[Deploying new FBs with the Dynamic Type Loader]
 . xref:opcuadeployment.adoc[Deploying Applications with OPC UA]
 

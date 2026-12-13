@@ -17,7 +17,7 @@ This page is part of a guide that gives a walk-through over the major 4diac IDE
 [start=0]
 . xref:overview.adoc[4diac IDE Overview]
 . xref:use4diaclocally.adoc[Use 4diac Locally (Blinking tutorial)]
-. Distribute 4diac Applications (YOU ARE HERE!)
+. Distribute 4diac Applications
 . xref:use4diacremotely.adoc[Deploy Applications Remotely]
 . xref:createowntypes.adoc[Create Your own Function Block Types]
 . xref:otheruseful.adoc[Other Basic Features]

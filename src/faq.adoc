@@ -2,36 +2,17 @@
 title: "Eclipse 4diac FAQs"
 url: doc/faq.html
 page_css_file: /4diac/css/4diac_doc.css
+sidebar:
+  - sb-doc
 ---
 
 =  Eclipse 4diac FAQs
 
-== 4diac IDE FAQ
+== [[faqIDE]]4diac IDE
 
-. link:#IDE_FAQ1[When I open a certain perspective, a view element is missing, how can I get it back?]
-. link:#IDE_FAQ2[Download not possible! Defined profile () for RMT_XXX.xxx not supported]
-. link:#IDE_FAQ3[When I download my application, I get an UNSUPPORTED TYPE error message in the Deployment Console]
-. link:#IDE_FAQ4[When I download my application, I get a STATUS ACCESS VIOLATION error messages in the Deployment Console]
-. link:#IDE_FAQ5[When I download my application, I get a Create FB Instance failed error] 
-. link:#IDE_FAQ6[When I want to download my application, I get an connection refused message]
-. link:#IDE_FAQ7[How do I use ARRAYs?]
-. link:#IDE_FAQ8[What does CLEAN Device do?]
-. link:#IDE_FAQ9[What does KILL Device do?]
-
-
-== [[faqFORTE]]4diac FORTE FAQ
-
-. link:#fortefaq1[Windows/Cygwin: The setup script runs to completion but when building the target I get strange compile errors]
-. link:#fortefaq2[CMake/Cygwin: Can not find C and C++ compilers]
-. link:#fortefaq3[CMake/Cygwin: Can not find RC Compilers]
-. link:#fortefaq4[FORTE is C++, why are you then using the C-style include files for the standard C library instead of the C++ style include files?]
-. link:#fortefaq5[Within my 4diac FORTE console, I get UDP-Socket Send failed: Network is unreachable]
-. link:#fortefaq6[Within my 4diac FORTE console, I get connection closed by peer]
-
-== 4diac IDE Answers
-
-=== [[IDE_FAQ1]]When I open a certain perspective, a view element is missing, how can I get it back?
-
+[#IDE_FAQ1%collapsible]
+.When I open a certain perspective, a view element is missing, how can I get it back?
+====
 There are two possibilities to do that:
 
 . Reset Perspective: When right-clicking on the active perspective's name in the perspective switcher, you get a context menu with the option Reset. 
@@ -39,84 +20,87 @@ There are two possibilities to do that:
 . Show View Menu: The menu item [.menu4diac]#Window → Show View → Other# brings up a selection dialog that allows you to open any view. 
   By searching through the items you can reopen an accidentally closed view. 
   This option is especially of interest when you have a custom perspective layout you don't like to lose by resetting the perspective.
+====
 
-link:#top[Go to top]
-
-=== [[IDE_FAQ2]] Download not possible! Defined profile () for RMT_XXX.xxx not supported
+[#IDE_FAQ2%collapsible]
+.Download not possible! Defined profile () for RMT_XXX.xxx not supported
+====
 * Go to the System Configuration
 * Select the Device which is named in the error message
 * Change the properties [.menu4diac]#Dialog → Advanced → Misc → Profile#
 * Set Profile to HOLOBLOC
+====
 
-link:#top[Go to top]
-
-
-=== [[IDE_FAQ3]]When I download my application, I get an UNSUPPORTED TYPE error message in the [.view4diac]#Deployment Console#
+[#IDE_FAQ3%collapsible]
+.When I download my application, I get an UNSUPPORTED TYPE error message in the [.view4diac]#Deployment Console#
+====
 This message appears for multiple problems:
+
 * Make sure that you have the source code (*.cpp, *.h) of all [.element4diac]#Function Blocks# within your [.element4diac]#Application#. Also check if all source files are listed within a [.fileLocation]#CMakeLists.txt# file.
 * Ensure that the missing Function Block is included in your built version of 4diac FORTE.
 ** In 4diac IDE [.menu4diac]#Window → Preferences → 4diac IDE → FORTE Preferences# the path to your correct [.fileLocation]#forte.exe# has to be defined.
 ** Or start your [.fileLocation]#forte.exe# directly (development tool specific)
+====
 
-link:#top[Go to top]
-
-
-=== [[IDE_FAQ4]]When I download my application, I get a STATUS ACCESS VIOLATION error messages in the [.view4diac]#Deployment Console#
+[#IDE_FAQ4%collapsible]
+.When I download my application, I get a STATUS ACCESS VIOLATION error messages in the [.view4diac]#Deployment Console#
+====
 Check if you used [.element4diac]#Composite Function Blocks# within your [.element4diac]#Application#. 
 Make sure that you have the source code (*.cpp, *.h) of all [.element4diac]#Function Blocks# within the [.element4diac]#Composite's Network#. Also check if all  source files are listed within a [.fileLocation]#CMakeLists.txt# file.
+====
 
-link:#top[Go to top]
-
-
-=== [[IDE_FAQ5]]When I download my application, I get a Create FB Instance failed error
+[#IDE_FAQ5%collapsible]
+.When I download my application, I get a Create FB Instance failed error
+====
 Verify that the interface of the Function Block you want to download is the same as those available on your 4diac FORTE executable. 
 In case you download a Composite Function Block, please make sure that its Function Block Network matches the Function Block Network within your 4diac FORTE executable. 
 When in doubt, export your Function Block and compile 4diac FORTE before you download again.
+====
 
-link:#top[Go to top]
-
-
-=== [[IDE_FAQ6]]When I want to download my application, I get a connection refused# message
+[#IDE_FAQ6%collapsible]
+.When I want to download my application, I get a connection refused message
+====
 Examine the following topics:
-* Make sure that the port numbers used in the [.view4diac]#Runtime Launcher# of the [.view4diac]#Deployment# view are the same as those used for the .element4diac]#MGR_ID# of the [.element4diac]#Devices# in the [.view4diac]#System Configuration#.
+
+* Make sure that the port numbers used in the [.view4diac]#Runtime Launcher# of the [.view4diac]#Deployment# view are the same as those used for the [.element4diac]#MGR_ID# of the [.element4diac]#Devices# in the [.view4diac]#System Configuration#.
 * Check if 4diac FORTE runs on a different port 
 * Check in Task Manager (Windows) if an "old" crashed 4diac FORTE blocks the port 
 * Check if Monitoring has been started before downloading (FORTE only supports a single connection at the management interface)
+====
 
-link:#top[Go to top]
-
-
-=== [[IDE_FAQ7]]How do I use ARRAYs?
+[#IDE_FAQ7%collapsible]
+.How do I use ARRAYs?
+====
 When you create a new Function Block, choose the desired type for your array elements in the [.menu4diac]#Type# drop down of the specific data and set the desired array size [.menu4diac]#ArraySize#. 
 For initializing, put the values in curly brackets (e.g., [.inlineCode]#\{1,2,3}#).
+====
 
-link:#top[Go to top]
-
-
-=== [[IDE_FAQ8]]What does [.command4diac]#CLEAN Device# do?
+[#IDE_FAQ8%collapsible]
+.What does [.command4diac]#CLEAN Device# do?
+====
 [.command4diac]#CLEAN Device# deletes all existing [.element4diac]#Resources# and the FBs in the [.element4diac]#Resources#. 
 After [.command4diac]#CLEAN Device#, you can deploy any other FB Network.
+====
 
-link:#top[Go to top]
-
-
-=== [[IDE_FAQ9]]What does [.command4diac]#KILL Device# do?
+[#IDE_FAQ9%collapsible]
+.What does [.command4diac]#KILL Device# do?
+====
 [.command4diac]#KILL Devices# terminates 4diac FORTE.
+====
 
-link:#top[Go to top]
+== [[faqFORTE]]4diac FORTE
 
-== 4diac FORTE answers
-
-=== [[fortefaq1]]Windows/Cygwin: The setup script runs to completion but when building the target, I get strange compile errors
+[#fortefaq1%collapsible]
+.Windows/Cygwin: The setup script runs to completion but when building the target, I get strange compile errors
+====
 * First, check for any strange output of the setup script. 
   Maybe your system misses something.
 * Do you have spaces in the path to your 4diac FORTE? Some Cygwin versions have problems with these.
+====
 
-link:#top[Go to top]
-
-
-=== [[fortefaq2]]CMake/Cygwin: Can not find C and C++ compilers
-
+[#fortefaq2%collapsible]
+.CMake/Cygwin: Can not find C and C++ compilers
+====
 CMake Errors:
 
 ----
@@ -128,12 +112,11 @@ your C compiler: CMAKE_C_COMPILER-NOTFOUND was not found. Please set CMAKE_C_COM
 
 In this case, you need to tick the check box Advanced and look for [.specificText]#CMAKE_CXXX_COMPILER# and [.specificText]#CMAKE_C_COMPILER# and set the path and executable for your C and C++ compiler. 
 As an example, for Cygwin this could be [.fileLocation]#c:\cygwin\bin\g++-3.exe# for the C++ compiler and [.fileLocation]#c:\cygwin\bin\gcc-3.exe# for the C compiler.
+====
 
-link:#top[Go to top]
-
-
-=== [[fortefaq3]]CMake/Cygwin: Can not find RC Compilers
-
+[#fortefaq3%collapsible]
+.CMake/Cygwin: Can not find RC Compilers
+====
 CMake Error:
 ----
 your RC compiler: CMAKE_RC_COMPILER-NOTFOUND was not found. Please set
@@ -142,33 +125,34 @@ your RC compiler: CMAKE_RC_COMPILER-NOTFOUND was not found. Please set
 
 Again you need to tick the check box Advanced and look for [.specificText]#CMAKE_RC_COMPILER#. 
 For Cygwin or MinGW on Windows, it needs a file called windres.exe (e.g., C:\cygwin\bin\windres.exe).
+====
 
-link:#top[Go to top]
-
-
-=== [[fortefaq4]]FORTE is C++, why are you then using the C-style include files for the standard c library instead of the C++ style include files?
+[#fortefaq4%collapsible]
+.FORTE is C++, why are you then using the C-style include files for the standard c library instead of the C++ style include files?
+====
 The main reason for this is that not all platforms provide the correct C++ include files. 
 This especially applies to real-time OS such as eCos where you can freely configure the supported features. 
 Using C++ style C include files on these platforms would pull lots of stuff from the compilers in and result in a bigger image or even worse it would not
 compile. So as to current experience, C style include files are more reliable.
+====
 
-link:#top[Go to top]
-
-=== [[fortefaq5]]Within my 4diac FORTE console, I get UDP-Socket Send failed: Network is unreachable
+[#fortefaq5%collapsible]
+.Within my 4diac FORTE console, I get UDP-Socket Send failed: Network is unreachable
+====
 Consider to explicitly set up multicast IP routing in the kernel with the [.inlineCode]#route# command. 
 This has been an issue on Raspberry Pi, where executing the following command resolved the problem:
 ----
 route add -net 224.0.0.0 netmask 240.0.0.0 dev eth0
 ----
 The IPs are the desired multicast IPs.
+====
 
-link:#top[Go to top]
-
-=== [[fortefaq6]]Within my 4diac FORTE console, I get connection closed by peer
+[#fortefaq6%collapsible]
+.Within my 4diac FORTE console, I get connection closed by peer
+====
 The TCP port is opened by a server in the RMT_RES. 
 This server handles the communication with the tool for download and monitoring. 
 The message indicates the end of the download process when 4diac IDE disconnects.
-
-link:#top[Go to top]
+====
 
 Or xref:./doc_overview.adoc[Go to the Start Here Page]
