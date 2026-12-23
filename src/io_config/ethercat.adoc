@@ -1,0 +1,186 @@
+---
+# This header is for providing additional information to hugo for the website generation it ignored by asciidoctor
+title: "EtherCAT"
+url: doc/io_config/ethercat.html
+page_css_file: /4diac/css/4diac_doc.css
+sidebar:
+  - sb-doc
+---
+
+= [[EtherCAT]]EtherCAT
+:lang: en
+:imagesdir: img
+
+In EtherCAT, a MainDevice (formerly called master) controls the SubDevices (formerly called slaves) on the bus.
+Since 4diac 3.3, 4diac FORTE can act as an EtherCAT MainDevice and exchange process data with EtherCAT SubDevices.
+The EtherCAT support uses the xref:./overview.adoc[I/O configuration] concept: an EtherCAT controller function block and one function block per SubDevice describe the bus, and the IB, QB, IW, QW, ... function blocks of your application connect to the process data by name.
+
+The parts are:
+
+* the 4diac FORTE module `FORTE_MODULE_ETHERCAT` (Linux only), which uses the https://gitlab.com/etherlab.org/ethercat[IgH EtherCAT Master] to talk to the bus,
+* the ESI import wizard of 4diac IDE, which creates a function block type for each device and module of an EtherCAT SubDevice Information (ESI) file,
+* the types `ECController`, `ECBusAdapter`, `ECDeviceConfig` and `ECModuleConfig` in the package `eclipse4diac::io::ethercat` of the _io_ library.
+
+== Requirements
+
+* A Linux machine with a network interface reserved for EtherCAT, for example a Raspberry Pi with its Ethernet port.
+* The IgH EtherCAT Master 1.6, installed and running on that machine, including its user space library (`libethercat` and the header `ecrt.h`).
+* TinyXML (for example the Debian package `libtinyxml-dev`).
+* The ESI files of your SubDevices, as provided by the device vendor.
+
+== Set up the IgH EtherCAT Master
+
+Install the IgH EtherCAT Master as described in its https://gitlab.com/etherlab.org/ethercat[documentation] and assign the EtherCAT network interface to it (`MASTER0_DEVICE` in `/etc/ethercat.conf`).
+The IgH EtherCAT Master and its `ethercat` command line tool still use the old names master and slave.
+The `ethercat` tool and 4diac FORTE need read and write access to the device file `/dev/EtherCAT0` of the IgH master: run them as root, or give your user access to that file.
+Then start the IgH master and check that it finds your SubDevices:
+
+[source,bash]
+----
+sudo systemctl start ethercat
+ethercat master
+ethercat slaves
+----
+
+`ethercat slaves` lists the SubDevices with their position on the bus, starting at 0 for the SubDevice next to the MainDevice.
+You need these positions later in the device function blocks.
+All SubDevices are in state _PREOP_ until 4diac FORTE starts the cyclic data exchange.
+
+== Compile 4diac FORTE with EtherCAT
+
+Enable the I/O support and the EtherCAT module in CMake:
+
+[source,bash]
+----
+cmake -S . -B build -DFORTE_ARCHITECTURE=Linux -DFORTE_IO=ON -DFORTE_MODULE_ETHERCAT=ON
+cmake --build build
+sudo cmake --install build
+----
+
+The module links against `libethercat` and `tinyxml`, so both must be found by the compiler and linker.
+
+=== ESI files for 4diac FORTE
+
+4diac FORTE reads the ESI files at runtime to find the process data of each SubDevice.
+Copy the ESI files of your SubDevices into a folder named _devices_ next to the 4diac FORTE executable, for example _/usr/local/bin/devices/_ for _/usr/local/bin/forte_.
+4diac FORTE reads all files ending in _.xml_ in that folder when an `ECController` is initialized, so redeploy after adding files.
+Use the same ESI files that you import into 4diac IDE.
+
+== Import the ESI files in 4diac IDE
+
+. Select your 4diac project, or its _Type Library_ folder, in the System Explorer.
+. Choose _File > Import..._, then _EtherCAT > ESI File Import_.
+. Select the ESI file and click _Finish_.
+
+The wizard creates one function block type per device and per module of the ESI file in the folder _Type Library/<vendor>/devices_ and _Type Library/<vendor>/modules_ of your project.
+Each type has:
+
+* a `Config` input, already filled with the `VendorId` and `ProductCode` (devices) or the `ModuleIdent` (modules) from the ESI file,
+* one `IN_1`, `IN_2`, ... input per entry of the input PDOs (`TxPdo`, from the SubDevice to the MainDevice) that the ESI assigns to a sync manager,
+* one `OUT_1`, `OUT_2`, ... input per entry of the output PDOs (`RxPdo`, from the MainDevice to the SubDevice) that the ESI assigns to a sync manager,
+* the adapters to chain the function blocks: `BusAdapterIn` and `BusAdapterOut` for devices, plus `ModuleAdapterOut` for devices with slots (couplers), and `ModuleAdapterIn` and `ModuleAdapterOut` for modules.
+
+The comment of each `IN_x` and `OUT_x` input describes the PDO entry from the ESI file and names the matching I/O function block, for example `map to an IB`.
+4diac FORTE uses the PDOs on sync managers 2 and 3 only so far (see <<KnownLimitations,Known limitations>>).
+
+The generated types use types from the _io_ library.
+If the project does not depend on it yet, add the _io_ library to the project (see xref:../development/librarymanagement.adoc[Library Management]), otherwise 4diac IDE reports `Missing Datatype 'eclipse4diac::io::ethercat::ECDeviceConfig'`.
+
+== Configure your bus in 4diac
+
+Create a device with a resource for your EtherCAT MainDevice, for example called _IO_CONFIG_RES_, and add the following function blocks to it:
+
+. One `ECController` from the _io_ library (package `eclipse4diac::io::ethercat`).
+. One function block per SubDevice, of the type created by the ESI import.
+  Connect `ECController.BusAdapterOut` to `BusAdapterIn` of the first SubDevice, its `BusAdapterOut` to `BusAdapterIn` of the second SubDevice, and so on, in bus order.
+. For a coupler with modules: one function block per module, connected from `ModuleAdapterOut` of the coupler to `ModuleAdapterIn` of the first module, then from module to module.
+
+Connect an `E_RESTART` event (for example `COLD` and `WARM`) to `ECController.INIT`.
+
+The following image shows such a network for an EK1100 coupler followed by an EL1008 and an EL2008 terminal.
+The terminals sit on the E-bus of the coupler, but each has its own position on the bus and its own ESI device, so they are chained with `BusAdapterOut` and `BusAdapterIn` like other SubDevices, not connected to `ModuleAdapterOut`.
+The image shows the structure only: the PDOs of the EL1008 and EL2008 are on sync managers other than 2 and 3, which 4diac FORTE does not support yet, so the initialization of this bus fails (see <<KnownLimitations,Known limitations>>).
+`REQ` of `ECController` is not connected in the image, because it is triggered from the application as described below.
+
+image:ethercat_ioconfig.png[IO_CONFIG function block network for EtherCAT]
+
+=== ECController
+
+[cols="1,1,3"]
+|===
+|Input |Type |Description
+
+|QI |BOOL |Set to TRUE.
+|Enable |BOOL |Set to TRUE to run the cyclic data exchange.
+|ControllerId |UINT |Index of the IgH master instance, 0 for the first one.
+|UpdateInterval |TIME |Cycle time of the data exchange. The type default is `T#1ms`; 4diac FORTE uses 1 ms for 0 or less and 1 s for anything longer than 1 s.
+|===
+
+`INIT` connects 4diac FORTE to the IgH master and checks the device function blocks against the ESI files.
+The SubDevices are configured and the cyclic data exchange starts only with a `REQ` event while `Enable` is TRUE, and `REQ` with `Enable` FALSE stops it again.
+Trigger `REQ` once the I/O function blocks of your application are initialized, for example from the `INITO` of the last IB or QB function block.
+Until then the SubDevices stay in _PREOP_.
+
+=== Device and module function blocks
+
+Set `QI` to TRUE and fill `Config`:
+
+* Devices (`ECDeviceConfig`): `Alias` (usually 0), `Position` (the position shown by `ethercat slaves`, starting at 0), `VendorId` and `ProductCode` (filled in by the import).
+* Modules (`ECModuleConfig`): `ModuleIdent` (filled in by the import) and `Slot` (the slot of the coupler the module sits in, starting at 0).
+
+Every `IN_x` and `OUT_x` input that you want to use is set to the hierarchical name of an I/O function block of your application, as described in the xref:./overview.adoc[overview], for example `EtherCATApp.Temperature`.
+Leave inputs you do not need empty; their PDO entries are then not connected to an I/O function block, but still exchanged on the bus.
+
+The I/O function block has to match the size of the PDO entry:
+
+[cols="1,2"]
+|===
+|PDO entry size |I/O function blocks
+
+|8 bit |IB, QB
+|16 bit |IW, QW
+|32 bit |ID, QD
+|64 bit |IL, QL
+|===
+
+Use the I-blocks for `IN_x` inputs and the Q-blocks for `OUT_x` inputs.
+An output function block writes its value to the bus only on `REQ`.
+The `STATUS` output of an I/O function block shows `Waiting for handle..` as long as no device function block provides its name.
+
+== Check the bus
+
+After deploying and the first `REQ`, `ethercat slaves` on the target shows all SubDevices in state _OP_.
+`ethercat domains -v` shows the process data and the working counter.
+The 4diac FORTE log reports the start of the cyclic data exchange with
+
+----
+ethercat[BusHandler]: Controller activated successfully.
+ethercat[BusHandler]: PrepareLoop completed, starting cyclic communication...
+----
+
+If a device or module function block fails during the `INIT` of `ECController`, the `STATUS` output of `ECController` shows `Failed to initialize slaves. Check if the configuration matches the hardware setup.`
+The `STATUS` output of that function block names the reason, for example `No ESI file for ProductCode ...` if its ESI file is missing in the _devices_ folder of 4diac FORTE; also check its `Config`.
+If the SubDevices stay in _PREOP_ after `REQ`, the 4diac FORTE log names the reason in an `ethercat[BusHandler]` error line, for example `Controller config device failed` or `Domain empty: no device has PDO entries to register`.
+
+== [[KnownLimitations]]Known limitations
+
+The EtherCAT support is new in 4diac 3.3 and has these limitations:
+
+* PDO entries smaller than 8 bit, such as the single-bit channels of digital terminals, are not supported yet, so IX and QX cannot be used with EtherCAT, even though the comment of such an input in the generated type suggests an IX or QX.
++
+Entries that are not 8, 16, 32 or 64 bit long or do not start at a full byte are not mapped either; if the input of such an entry is set, the 4diac FORTE log names it.
+* 4diac FORTE configures sync managers 2 and 3 only. Devices whose PDOs the ESI assigns to other sync managers (common on digital terminals such as EL1008 / EL2008) get pins in the generated type, but 4diac FORTE does not support them yet.
++
+On `INIT`, the `STATUS` of such a device function block shows that the number of PDO entries does not match the function block (for an EL1008: `ESI defines 0 input and 0 output PDO entries, but the FB has 8 and 0`), and `ECController` reports `Failed to initialize slaves. Check if the configuration matches the hardware setup.`, so no SubDevice of the bus runs.
+
+== Where to go from here?
+
+Go back to the I/O configuration overview:
+
+xref:./overview.adoc[I/O Configuration for Different Platforms]
+
+If you want to go back to the Where to Start page, we leave you here a fast access
+
+xref:../doc_overview.adoc[Where to Start]
+
+Or link:#top[Go to top]
